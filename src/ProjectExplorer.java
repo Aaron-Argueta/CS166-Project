@@ -245,63 +245,330 @@ public class ProjectExplorer {
    
    public static void InsertRecord(ProjectExplorer esql){
       try {
-         // Phase 1: Insert records into your tables
-         // Example:
-         // String query = "INSERT INTO manager (managerID, name, email, manager_type) VALUES (...);";
-         // esql.executeUpdate(query);
-         System.out.println("InsertRecord not implemented yet.");
+         System.out.println("\n--- Insert Record ---");
+         System.out.println("1. Insert Employee");
+         System.out.println("2. Insert Project");
+         System.out.println("3. Insert Meeting");
+         int choice = readChoice();
+
+         if (choice == 1) {
+            System.out.print("\tEnter employeeID: ");
+            String empID = in.readLine().trim();
+            System.out.print("\tEnter name: ");
+            String name = in.readLine().trim().replace("'", "''");
+            System.out.print("\tEnter email: ");
+            String email = in.readLine().trim().replace("'", "''");
+            System.out.print("\tEnter job_title (Engineer/Technician/Analyst/Operator): ");
+            String title = in.readLine().trim().replace("'", "''");
+            System.out.print("\tEnter departmentID: ");
+            String deptID = in.readLine().trim();
+            System.out.print("\tEnter managerID: ");
+            String mgrID = in.readLine().trim();
+
+            String query = "INSERT INTO employee VALUES (" + empID + ", '" + name + "', '" + email + "', '" + title + "', " + deptID + ", " + mgrID + ");";
+            esql.executeUpdate(query);
+            System.out.println("Employee inserted!");
+
+         } else if (choice == 2) {
+            System.out.print("\tEnter projectID: ");
+            String projID = in.readLine().trim();
+            System.out.print("\tEnter project name: ");
+            String name = in.readLine().trim().replace("'", "''");
+            System.out.print("\tEnter start_date (YYYY-MM-DD): ");
+            String startDate = in.readLine().trim().replace("'", "''");
+            System.out.print("\tEnter end_date (YYYY-MM-DD): ");
+            String endDate = in.readLine().trim().replace("'", "''");
+            System.out.print("\tEnter status (Planned/Active/Completed): ");
+            String status = in.readLine().trim().replace("'", "''");
+            System.out.print("\tEnter departmentID: ");
+            String deptID = in.readLine().trim();
+            System.out.print("\tEnter managerID: ");
+            String mgrID = in.readLine().trim();
+
+            String query = "INSERT INTO project VALUES (" + projID + ", '" + name + "', '" + startDate + "', '" + endDate + "', '" + status + "', " + deptID + ", " + mgrID + ");";
+            esql.executeUpdate(query);
+            System.out.println("Project inserted!");
+
+         } else if (choice == 3) {
+            System.out.print("\tEnter meetingID: ");
+            String meetingID = in.readLine().trim();
+            System.out.print("\tEnter start_time (HH:MM:SS): ");
+            String startTime = in.readLine().trim().replace("'", "''");
+            System.out.print("\tEnter end_time (HH:MM:SS): ");
+            String endTime = in.readLine().trim().replace("'", "''");
+            System.out.print("\tEnter topic: ");
+            String topic = in.readLine().trim().replace("'", "''");
+            System.out.print("\tEnter projectID: ");
+            String projID = in.readLine().trim();
+            System.out.print("\tEnter roomID: ");
+            String roomID = in.readLine().trim();
+
+            String query = "INSERT INTO meeting VALUES (" + meetingID + ", '" + startTime + "', '" + endTime + "', '" + topic + "', " + projID + ", " + roomID + ");";
+            esql.executeUpdate(query);
+            System.out.println("Meeting inserted!");
+
+         } else {
+            System.out.println("Unrecognized choice!");
+         }
       } catch (Exception e) {
-         System.err.println (e.getMessage());
+         System.err.println(e.getMessage());
       }
    }//end InsertRecord
 
    public static void SearchRecords(ProjectExplorer esql){
       try {
-         // Phase 2: Search / SELECT records from your tables
-         // Example:
-         // String query = "SELECT * FROM manager;";
-         // int rowCount = esql.executeQuery(query);
-         // System.out.println ("total row(s): " + rowCount);
-         System.out.println("SearchRecords not implemented yet.");
+         System.out.println("\nChoose a table to search:");
+         System.out.println("  1. manager        2. department      3. employee");
+         System.out.println("  4. project        5. machinery       6. inventory_item");
+         System.out.println("  7. supplier       8. room            9. meeting");
+         int choice = readChoice();
+
+         String table = "";
+         String idCol = "";
+
+         if (choice == 1) {
+            table = "manager"; idCol = "managerID";
+         } else if (choice == 2) {
+            table = "department"; idCol = "departmentID";
+         } else if (choice == 3) {
+            table = "employee"; idCol = "employeeID";
+         } else if (choice == 4) {
+            table = "project"; idCol = "projectID";
+         } else if (choice == 5) {
+            table = "machinery"; idCol = "machineID";
+         } else if (choice == 6) {
+            table = "inventory_item"; idCol = "itemID";
+         } else if (choice == 7) {
+            table = "supplier"; idCol = "supplierID";
+         } else if (choice == 8) {
+            table = "room"; idCol = "roomID";
+         } else if (choice == 9) {
+            table = "meeting"; idCol = "meetingID";
+         } else {
+            System.out.println("Unrecognized choice!");
+            return;
+         }
+
+         System.out.print("\tEnter " + idCol + " value: ");
+         String id = in.readLine().trim();
+
+         String query = "SELECT * FROM " + table + " WHERE " + idCol + " = " + id + ";";
+         int rowCount = esql.executeQuery(query);
+         System.out.println("total row(s): " + rowCount);
       } catch (Exception e) {
-         System.err.println (e.getMessage());
+         System.err.println(e.getMessage());
       }
    }//end SearchRecords
 
    public static void UpdateRecord(ProjectExplorer esql){
       try {
-         // Phase 3: Update records in your tables
-         // Example:
-         // String query = "UPDATE employee SET job_title = '...' WHERE employeeID = ...;";
-         // esql.executeUpdate(query);
-         System.out.println("UpdateRecord not implemented yet.");
+         System.out.println("\nChoose a table to update:");
+         System.out.println("  1. manager        2. department      3. employee");
+         System.out.println("  4. project        5. machinery       6. inventory_item");
+         System.out.println("  7. supplier       8. room            9. meeting");
+         int choice = readChoice();
+
+         String table = "";
+         String idCol = "";
+         String attrs = "";
+
+         if (choice == 1) {
+            table = "manager"; idCol = "managerID";
+            attrs = "name, email, manager_type (Department/Project)";
+         } else if (choice == 2) {
+            table = "department"; idCol = "departmentID";
+            attrs = "name, location, managerID";
+         } else if (choice == 3) {
+            table = "employee"; idCol = "employeeID";
+            attrs = "name, email, job_title (Engineer/Technician/Analyst/Operator), departmentID, managerID";
+         } else if (choice == 4) {
+            table = "project"; idCol = "projectID";
+            attrs = "name, start_date (YYYY-MM-DD), end_date (YYYY-MM-DD), status (Planned/Active/Completed), departmentID, managerID";
+         } else if (choice == 5) {
+            table = "machinery"; idCol = "machineID";
+            attrs = "name, status (Operational/Maintenance/Idle), next_maintenance_date (YYYY-MM-DD), departmentID";
+         } else if (choice == 6) {
+            table = "inventory_item"; idCol = "itemID";
+            attrs = "name, unit, price, quantity_in_stock";
+         } else if (choice == 7) {
+            table = "supplier"; idCol = "supplierID";
+            attrs = "name, contact_info";
+         } else if (choice == 8) {
+            table = "room"; idCol = "roomID";
+            attrs = "name, capacity";
+         } else if (choice == 9) {
+            table = "meeting"; idCol = "meetingID";
+            attrs = "start_time (HH:MM:SS), end_time (HH:MM:SS), topic, projectID, roomID";
+         } else {
+            System.out.println("Unrecognized choice!");
+            return;
+         }
+
+         System.out.print("\tEnter " + idCol + " value: ");
+         String id = in.readLine().trim();
+
+         String checkQuery = "SELECT * FROM " + table + " WHERE " + idCol + " = " + id + ";";
+         if (esql.executeQuery(checkQuery) > 0) {
+            System.out.println("\tColumns: " + attrs);
+            System.out.print("\tEnter column name to update: ");
+            String col = in.readLine().trim();
+            System.out.print("\tEnter new value: ");
+            String val = in.readLine().trim().replace("'", "''");
+
+            // Integer columns do not get single quotes; all text/date/time columns do
+            String colLower = col.toLowerCase();
+            boolean isInt = colLower.endsWith("id") || colLower.equals("price")
+                         || colLower.equals("quantity_in_stock") || colLower.equals("contact_info")
+                         || colLower.equals("capacity");
+
+            String formattedVal = isInt ? val : "'" + val + "'";
+            String query = "UPDATE " + table + " SET " + col + " = " + formattedVal + " WHERE " + idCol + " = " + id + ";";
+
+            esql.executeUpdate(query);
+            System.out.println("Record updated!");
+         } else {
+            System.out.println("No matching " + idCol + " found.");
+         }
       } catch (Exception e) {
-         System.err.println (e.getMessage());
+         System.err.println(e.getMessage());
       }
    }//end UpdateRecord
 
    public static void DeleteRecord(ProjectExplorer esql){
       try {
-         // Phase 4: Delete records from your tables
-         // Example:
-         // String query = "DELETE FROM room WHERE roomID = ...;";
-         // esql.executeUpdate(query);
-         System.out.println("DeleteRecord not implemented yet.");
+         System.out.println("\nChoose a table to delete from:");
+         System.out.println("  1. manager        2. department      3. employee");
+         System.out.println("  4. project        5. machinery       6. inventory_item");
+         System.out.println("  7. supplier       8. room            9. meeting");
+         int choice = readChoice();
+
+         String table = "";
+         String idCol = "";
+
+         if (choice == 1) {
+            table = "manager"; idCol = "managerID";
+         } else if (choice == 2) {
+            table = "department"; idCol = "departmentID";
+         } else if (choice == 3) {
+            table = "employee"; idCol = "employeeID";
+         } else if (choice == 4) {
+            table = "project"; idCol = "projectID";
+         } else if (choice == 5) {
+            table = "machinery"; idCol = "machineID";
+         } else if (choice == 6) {
+            table = "inventory_item"; idCol = "itemID";
+         } else if (choice == 7) {
+            table = "supplier"; idCol = "supplierID";
+         } else if (choice == 8) {
+            table = "room"; idCol = "roomID";
+         } else if (choice == 9) {
+            table = "meeting"; idCol = "meetingID";
+         } else {
+            System.out.println("Unrecognized choice!");
+            return;
+         }
+
+         System.out.print("\tEnter " + idCol + " value: ");
+         String id = in.readLine().trim();
+
+         String checkQuery = "SELECT * FROM " + table + " WHERE " + idCol + " = " + id + ";";
+         if (esql.executeQuery(checkQuery) > 0) {
+            String query = "DELETE FROM " + table + " WHERE " + idCol + " = " + id + ";";
+            esql.executeUpdate(query);
+            System.out.println("Record deleted!");
+         } else {
+            System.out.println("No matching " + idCol + " found.");
+         }
       } catch (Exception e) {
-         System.err.println (e.getMessage());
+         System.err.println(e.getMessage());
       }
    }//end DeleteRecord
 
    public static void MeaningfulQueries(ProjectExplorer esql){
       try {
-         // Phase 5: Complex / join / aggregate SQL queries
-         // Example:
-         // String query = "SELECT ...;";
-         // int rowCount = esql.executeQuery(query);
-         // System.out.println ("total row(s): " + rowCount);
-         System.out.println("MeaningfulQueries not implemented yet.");
+         System.out.println("\n--- Meaningful Queries ---");
+         System.out.println("1. Show employees, department, and machinery assigned to a project");
+         System.out.println("2. Find employees not assigned to any active project");
+         System.out.println("3. List machines by next maintenance date (earliest first)");
+         System.out.println("4. Find projects with enough inventory for all required materials");
+         System.out.println("5. List inventory items with stock below total active project demand");
+         System.out.println("6. List suppliers for a selected inventory item");
+         System.out.println("7. List meetings scheduled for a selected project");
+         int choice = readChoice();
+
+         String query = "";
+
+         if (choice == 1) {
+            System.out.print("\tEnter projectID (1-1000): ");
+            String projID = in.readLine().trim();
+            query = "SELECT P.projectID, P.name AS project_name, D.name AS department_name, " +
+                    "E.name AS employee_name, M.name AS machine_name " +
+                    "FROM project P " +
+                    "INNER JOIN department D ON P.departmentID = D.departmentID " +
+                    "INNER JOIN worked_on_by W ON P.projectID = W.projectID " +
+                    "INNER JOIN employee E ON W.employeeID = E.employeeID " +
+                    "INNER JOIN used_by U ON P.projectID = U.projectID " +
+                    "INNER JOIN machinery M ON U.machineID = M.machineID " +
+                    "WHERE P.projectID = " + projID + ";";
+
+         } else if (choice == 2) {
+            query = "SELECT E.employeeID, E.name, E.email, E.job_title " +
+                    "FROM employee E " +
+                    "WHERE E.employeeID NOT IN (" +
+                    "    SELECT W.employeeID " +
+                    "    FROM worked_on_by W " +
+                    "    INNER JOIN project P ON W.projectID = P.projectID " +
+                    "    WHERE W.employeeID = E.employeeID AND P.status = 'Active');";
+
+         } else if (choice == 3) {
+            query = "SELECT M.machineID, M.name, M.status, M.next_maintenance_date " +
+                    "FROM machinery M " +
+                    "ORDER BY M.next_maintenance_date ASC;";
+
+         } else if (choice == 4) {
+            query = "SELECT P.projectID, P.name, P.status " +
+                    "FROM project P " +
+                    "WHERE P.projectID NOT IN (" +
+                    "    SELECT R.projectID " +
+                    "    FROM required_by R " +
+                    "    INNER JOIN inventory_item I ON R.itemID = I.itemID " +
+                    "    WHERE R.quantity_required > I.quantity_in_stock);";
+
+         } else if (choice == 5) {
+            query = "SELECT I.itemID, I.name, I.quantity_in_stock, SUM(R.quantity_required) AS total_required " +
+                    "FROM inventory_item I " +
+                    "INNER JOIN required_by R ON I.itemID = R.itemID " +
+                    "INNER JOIN project P ON R.projectID = P.projectID " +
+                    "WHERE P.status = 'Active' " +
+                    "GROUP BY I.itemID " +
+                    "HAVING I.quantity_in_stock < SUM(R.quantity_required);";
+
+         } else if (choice == 6) {
+            System.out.print("\tEnter itemID (1-50000): ");
+            String itemID = in.readLine().trim();
+            query = "SELECT S.supplierID, S.name, S.contact_info " +
+                    "FROM supplier S " +
+                    "INNER JOIN supplied_by SB ON S.supplierID = SB.supplierID " +
+                    "WHERE SB.itemID = " + itemID + ";";
+
+         } else if (choice == 7) {
+            System.out.print("\tEnter projectID (1-1000): ");
+            String projID = in.readLine().trim();
+            query = "SELECT M.meetingID, M.topic, M.start_time, M.end_time, R.name AS room_name " +
+                    "FROM meeting M " +
+                    "INNER JOIN room R ON M.roomID = R.roomID " +
+                    "WHERE M.projectID = " + projID + " " +
+                    "ORDER BY M.start_time ASC;";
+
+         } else {
+            System.out.println("Unrecognized choice!");
+            return;
+         }
+
+         int rowCount = esql.executeQuery(query);
+         System.out.println("total row(s): " + rowCount);
       } catch (Exception e) {
-         System.err.println (e.getMessage());
+         System.err.println(e.getMessage());
       }
    }//end MeaningfulQueries
 
