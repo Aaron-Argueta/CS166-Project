@@ -12,8 +12,7 @@ INNER JOIN used_by U ON P.projectID = U.projectID
 INNER JOIN machinery M ON U.machineID = M.machineID
 WHERE P.projectID = $1; -- user enters project id
 
--- 2. Production Sprint: Show current raw materials, current feasible production, utilization of rooms for meetings, and machinery status
-
+-- 2. ??
 
 
 -- 3. Find employees who are not assigned to any active project.
