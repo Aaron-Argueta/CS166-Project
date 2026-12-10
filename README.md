@@ -12,6 +12,7 @@ ssh <your_netid>@xe-10.cs.ucr.edu
 ```
 
 2. Clone Repository
+Note: chmod 755 only required if file permission errors occur
 ```sh
 git clone <your-repo-url>
 cd CS166-Project
