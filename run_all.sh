@@ -8,4 +8,4 @@ cd "$DIR"
 source ./scripts/startPostgreSQL.sh
 source ./scripts/createPostgreDB.sh
 source ./scripts/compile.sh
-# source ./scripts/stopPostgreDB.sh
+source ./scripts/stopPostgreDB.sh
