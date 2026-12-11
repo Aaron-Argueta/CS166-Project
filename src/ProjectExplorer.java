@@ -98,39 +98,36 @@ public class ProjectExplorer {
     * @return the number of rows returned
     * @throws java.sql.SQLException when failed to execute the query
     */
-   public int executeQuery (String query) throws SQLException {
-      // creates a statement object
-      Statement stmt = this._connection.createStatement ();
+public int executeQuery(String query, int... values) throws SQLException {
+    try (PreparedStatement stmt = this._connection.prepareStatement(query)) {
+        for (int i = 0; i < values.length; i++) {
+            stmt.setInt(i + 1, values[i]);
+        }
 
-      // issues the query instruction
-      ResultSet rs = stmt.executeQuery (query);
+        try (ResultSet rs = stmt.executeQuery()) {
+            ResultSetMetaData columns = rs.getMetaData();
+            int columnCount = columns.getColumnCount();
+            int rowCount = 0;
 
-      /*
-       ** obtains the metadata object for the returned result set.  The metadata
-       ** contains row and column info.
-       */
-      ResultSetMetaData rsmd = rs.getMetaData ();
-      int numCol = rsmd.getColumnCount ();
-      int rowCount = 0;
+            while (rs.next()) {
+                if (rowCount == 0) {
+                    for (int i = 1; i <= columnCount; i++) {
+                        System.out.print(columns.getColumnName(i) + "\t");
+                    }
+                    System.out.println();
+                }
 
-      // iterates through the result set and output them to standard out.
-      boolean outputHeader = true;
-      while (rs.next()){
-	 if(outputHeader){
-	    for(int i = 1; i <= numCol; i++){
-		System.out.print(rsmd.getColumnName(i) + "\t");
-	    }
-	    System.out.println();
-	    outputHeader = false;
-	 }
-         for (int i=1; i<=numCol; ++i)
-            System.out.print (rs.getString (i) + "\t");
-         System.out.println ();
-         ++rowCount;
-      }//end while
-      stmt.close ();
-      return rowCount;
-   }//end executeQuery
+                for (int i = 1; i <= columnCount; i++) {
+                    System.out.print(rs.getString(i) + "\t");
+                }
+                System.out.println();
+                rowCount++;
+            }
+
+            return rowCount;
+        }
+    }
+}//end executeQuery
 
    /**
     * Method to close the physical connection if it is open.
@@ -393,7 +390,7 @@ public class ProjectExplorer {
 
          if (choice == 1) {
             int empID = readInt("\tEnter employeeID: ");
-            String name = readString("\tEnter name: ").replace("'", "''");
+            String name = readString("\tEnter name: ");
             String email = readEmail("\tEnter email: ").replace("'", "''");
             String title = readOption(
                "\tEnter job_title (Engineer/Technician/Analyst/Operator): ",
@@ -402,13 +399,29 @@ public class ProjectExplorer {
             int deptID = readInt("\tEnter departmentID: ");
             int mgrID = readInt("\tEnter managerID: ");
 
-            String query = "INSERT INTO employee VALUES (" + empID + ", '" + name + "', '" + email + "', '" + title + "', " + deptID + ", " + mgrID + ");";
-            esql.executeUpdate(query);
-            System.out.println("Employee inserted!");
+            // String query = "INSERT INTO employee VALUES (" + empID + ", '" + name + "', '" + email + "', '" + title + "', " + deptID + ", " + mgrID + ");";
+            // esql.executeUpdate(query);
+            // System.out.println("Employee inserted!");
+            String query = "INSERT INTO employee "
+              + "(employeeID, name, email, job_title, departmentID, managerID) "
+              + "VALUES (?, ?, ?, ?, ?, ?)";
+
+            try (PreparedStatement stmt = esql._connection.prepareStatement(query)) {
+               stmt.setInt(1, empID);
+               stmt.setString(2, name);
+               stmt.setString(3, email);
+               stmt.setString(4, title);
+               stmt.setInt(5, deptID);
+               stmt.setInt(6, mgrID);
+               stmt.executeUpdate();
+           }
+
+           System.out.println("Employee inserted!");
+   
 
          } else if (choice == 2) {
             int projID = readInt("\tEnter projectID: ");
-            String name = readString("\tEnter project name: ").replace("'", "''");
+            String name = readString("\tEnter project name: ");
             String startDate = readDate("\tEnter start_date (YYYY-MM-DD): ");
             String endDate = readEndDate("\tEnter end_date (YYYY-MM-DD): ", startDate);
             String status = readOption(
@@ -418,20 +431,45 @@ public class ProjectExplorer {
             int deptID = readInt("\tEnter departmentID: ");
             int mgrID = readInt("\tEnter managerID: ");
 
-            String query = "INSERT INTO project VALUES (" + projID + ", '" + name + "', '" + startDate + "', '" + endDate + "', '" + status + "', " + deptID + ", " + mgrID + ");";
-            esql.executeUpdate(query);
+            
+            String query = "INSERT INTO project "
+   + "(projectID, name, start_date, end_date, status, departmentID, managerID) "
+   + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+try (PreparedStatement stmt = esql._connection.prepareStatement(query)) {
+   stmt.setInt(1, projID);
+   stmt.setString(2, name);
+   stmt.setDate(3, java.sql.Date.valueOf(startDate));
+   stmt.setDate(4, java.sql.Date.valueOf(endDate));
+   stmt.setString(5, status);
+   stmt.setInt(6, deptID);
+   stmt.setInt(7, mgrID);
+   stmt.executeUpdate();
+}
             System.out.println("Project inserted!");
 
          } else if (choice == 3) {
             int meetingID = readInt("\tEnter meetingID: ");
             String startTime = readTimestamp("\tEnter start_time (YYYY-MM-DD HH:MM:SS): ");
             String endTime = readEndTimestamp("\tEnter end_time (YYYY-MM-DD HH:MM:SS): ", startTime);
-            String topic = readString("\tEnter topic: ").replace("'", "''");
+            String topic = readString("\tEnter topic: ");
             int projID = readInt("\tEnter projectID: ");
             int roomID = readInt("\tEnter roomID: ");
 
-            String query = "INSERT INTO meeting VALUES (" + meetingID + ", '" + startTime + "', '" + endTime + "', '" + topic + "', " + projID + ", " + roomID + ");";
-            esql.executeUpdate(query);
+            
+            String query = "INSERT INTO meeting "
+   + "(meetingID, start_time, end_time, topic, projectID, roomID) "
+   + "VALUES (?, ?, ?, ?, ?, ?)";
+
+   try (PreparedStatement stmt = esql._connection.prepareStatement(query)) {
+      stmt.setInt(1, meetingID);
+      stmt.setTimestamp(2, java.sql.Timestamp.valueOf(startTime));
+      stmt.setTimestamp(3, java.sql.Timestamp.valueOf(endTime));
+      stmt.setString(4, topic);
+      stmt.setInt(5, projID);
+      stmt.setInt(6, roomID);
+      stmt.executeUpdate();
+   }
             System.out.println("Meeting inserted!");
 
          } else {
@@ -478,8 +516,8 @@ public class ProjectExplorer {
 
          int id = readInt("\tEnter " + idCol + " value: ");
 
-         String query = "SELECT * FROM " + table + " WHERE " + idCol + " = " + id + ";";
-         int rowCount = esql.executeQuery(query);
+         String query = "SELECT * FROM " + table + " WHERE " + idCol + " = ?";
+         int rowCount = esql.executeQuery(query, id);
          System.out.println("total row(s): " + rowCount);
       } catch (Exception e) {
          System.err.println(e.getMessage());
@@ -532,8 +570,8 @@ public class ProjectExplorer {
 
          int id = readInt("\tEnter " + idCol + " value: ");
 
-         String checkQuery = "SELECT * FROM " + table + " WHERE " + idCol + " = " + id + ";";
-         if (esql.executeQuery(checkQuery) > 0) {
+         String checkQuery = "SELECT * FROM " + table + " WHERE " + idCol + " = ?";
+         if (esql.executeQuery(checkQuery,id) > 0) {
             System.out.println("\tColumns: " + attrs);
             String[] validColumns = attrs.replaceAll("\\s*\\([^)]*\\)", "").split(",\\s*");
             String col = readOption("\tEnter column name to update: ", validColumns);
@@ -581,13 +619,29 @@ public class ProjectExplorer {
             }
             
             else {
-               val = readString("\tEnter new value: ").replace("'", "''");
+               val = readString("\tEnter new value: ");
             }
 
-            String formattedVal = isInt ? val : "'" + val + "'";
-            String query = "UPDATE " + table + " SET " + col + " = " + formattedVal + " WHERE " + idCol + " = " + id + ";";
+            // String formattedVal = isInt ? val : "'" + val + "'";
+            
+           String query = "UPDATE " + table + " SET " + col + " = ? WHERE " + idCol + " = ?";
 
-            esql.executeUpdate(query);
+try (PreparedStatement stmt = esql._connection.prepareStatement(query)) {
+    if (isInt) {
+        stmt.setInt(1, Integer.parseInt(val));
+    } else if (colLower.equals("start_date")
+            || colLower.equals("end_date")
+            || colLower.equals("next_maintenance_date")) {
+        stmt.setDate(1, java.sql.Date.valueOf(val));
+    } else if (colLower.equals("start_time") || colLower.equals("end_time")) {
+        stmt.setTimestamp(1, java.sql.Timestamp.valueOf(val));
+    } else {
+        stmt.setString(1, val);
+    }
+
+    stmt.setInt(2, id);
+    stmt.executeUpdate();
+}
             System.out.println("Record updated!");
          } else {
             System.out.println("No matching " + idCol + " found.");
@@ -631,16 +685,51 @@ public class ProjectExplorer {
             return;
          }
 
+         // int id = readInt("\tEnter " + idCol + " value: ");
+
+         // String checkQuery = "SELECT * FROM " + table + " WHERE " + idCol + " = " + id + ";";
+         // if (esql.executeQuery(checkQuery) > 0) {
+         //    String query = "DELETE FROM " + table + " WHERE " + idCol + " = " + id + ";";
+         //    esql.executeUpdate(query);
+         //    System.out.println("Record deleted!");
+         // } else {
+         //    System.out.println("No matching " + idCol + " found.");
+         // }
          int id = readInt("\tEnter " + idCol + " value: ");
 
-         String checkQuery = "SELECT * FROM " + table + " WHERE " + idCol + " = " + id + ";";
-         if (esql.executeQuery(checkQuery) > 0) {
-            String query = "DELETE FROM " + table + " WHERE " + idCol + " = " + id + ";";
-            esql.executeUpdate(query);
-            System.out.println("Record deleted!");
-         } else {
+String checkQuery = "SELECT * FROM " + table + " WHERE " + idCol + " = ?";
+try (PreparedStatement checkStmt = esql._connection.prepareStatement(checkQuery)) {
+    checkStmt.setInt(1, id);
+
+    try (ResultSet row = checkStmt.executeQuery()) {
+        if (!row.next()) {
             System.out.println("No matching " + idCol + " found.");
-         }
+            return;
+        }
+
+        ResultSetMetaData columns = row.getMetaData();
+        for (int i = 1; i <= columns.getColumnCount(); i++) {
+            System.out.print(columns.getColumnName(i) + "\t");
+        }
+        System.out.println();
+
+        for (int i = 1; i <= columns.getColumnCount(); i++) {
+            System.out.print(row.getString(i) + "\t");
+        }
+        System.out.println();
+    }
+}
+
+String query = "DELETE FROM " + table + " WHERE " + idCol + " = ?";
+try (PreparedStatement stmt = esql._connection.prepareStatement(query)) {
+    stmt.setInt(1, id);
+
+    if (stmt.executeUpdate() == 1) {
+        System.out.println("Record deleted!");
+    } else {
+        System.out.println("No matching " + idCol + " found.");
+    }
+}
       } catch (Exception e) {
          System.err.println(e.getMessage());
       }
@@ -659,9 +748,11 @@ public class ProjectExplorer {
          int choice = readChoice(1, 2, 3, 4, 5, 6, 7);
 
          String query = "";
+         int[] values = new int[0];
 
          if (choice == 1) {
             int projID = readInt("\tEnter projectID (1-1000): ");
+            values = new int[] {projID};
             query = "SELECT P.projectID, P.name AS project_name, D.name AS department_name, " +
                     "E.name AS employee_name, M.name AS machine_name " +
                     "FROM project P " +
@@ -670,7 +761,7 @@ public class ProjectExplorer {
                     "INNER JOIN employee E ON W.employeeID = E.employeeID " +
                     "INNER JOIN used_by U ON P.projectID = U.projectID " +
                     "INNER JOIN machinery M ON U.machineID = M.machineID " +
-                    "WHERE P.projectID = " + projID + ";";
+                    "WHERE P.projectID = ?";
 
          } else if (choice == 2) {
             query = "SELECT E.employeeID, E.name, E.email, E.job_title " +
@@ -706,17 +797,19 @@ public class ProjectExplorer {
 
          } else if (choice == 6) {
             int itemID = readInt("\tEnter itemID (1-50000): ");
+            values = new int[] {itemID};
             query = "SELECT S.supplierID, S.name, S.contact_info " +
                     "FROM supplier S " +
                     "INNER JOIN supplied_by SB ON S.supplierID = SB.supplierID " +
-                    "WHERE SB.itemID = " + itemID + ";";
+                    "WHERE SB.itemID = ?";
 
          } else if (choice == 7) {
             int projID = readInt("\tEnter projectID (1-1000): ");
+            values = new int[] {projID};
             query = "SELECT M.meetingID, M.topic, M.start_time, M.end_time, R.name AS room_name " +
                     "FROM meeting M " +
                     "INNER JOIN room R ON M.roomID = R.roomID " +
-                    "WHERE M.projectID = " + projID + " " +
+                    "WHERE M.projectID = ? " +
                     "ORDER BY M.start_time ASC;";
 
          } else {
@@ -724,7 +817,7 @@ public class ProjectExplorer {
             return;
          }
 
-         int rowCount = esql.executeQuery(query);
+         int rowCount = esql.executeQuery(query,values);
          System.out.println("total row(s): " + rowCount);
       } catch (Exception e) {
          System.err.println(e.getMessage());
