@@ -295,6 +295,19 @@ public int executeQuery(String query, int... values) throws SQLException {
       }
    }
 
+   public static String readContact(String prompt) throws IOException {
+      while (true) {
+         String input = readString(prompt);
+
+         if (input.matches("\\d{3}-\\d{4}")) {
+            return input;
+         }
+
+         System.out.println("Invalid input! Please enter a valid contact number.");
+
+      }
+   }
+
    public static String readOption(String prompt, String... options) throws IOException {
       while (true) {
          String input = readString(prompt);
@@ -590,7 +603,10 @@ try (PreparedStatement stmt = esql._connection.prepareStatement(query)) {
                val = String.valueOf(readInt("\tEnter new value: "));
             } else if (colLower.equals("email")) {
                val = readEmail("\tEnter new email: ").replace("'", "''");
-            } else if (colLower.equals("job_title")) {
+            } else if (colLower.equals("contact_info")) {
+               val = readContact("\tEnter new contact number: ");
+            }
+            else if (colLower.equals("job_title")) {
                val = readOption(
                   "\tEnter job_title (Engineer/Technician/Analyst/Operator): ",
                   "Engineer", "Technician", "Analyst", "Operator"
@@ -616,9 +632,7 @@ try (PreparedStatement stmt = esql._connection.prepareStatement(query)) {
             } else if (colLower.equals("start_time") || colLower.equals("end_time")) {
                // for meeting timestamp (date and time)
                val = readTimestamp("\tEnter new timestamp (YYYY-MM-DD HH:MM:SS): ");
-            }
-            
-            else {
+            } else {
                val = readString("\tEnter new value: ");
             }
 
