@@ -21,6 +21,13 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
+import java.sql.PreparedStatement;
 
 /**
  * This class defines a simple embedded SQL utility class that is designed to
@@ -178,7 +185,7 @@ public class ProjectExplorer {
             System.out.println("5. Meangingful SQL queries");
             System.out.println("9. < EXIT");
 
-            switch (readChoice()){
+            switch (readChoice(0, 1, 2, 3, 4, 5, 9)){
                case 0: QueryExample(esql); break;
                case 1: InsertRecord(esql); break;
                case 2: SearchRecords(esql); break;
@@ -216,21 +223,154 @@ public class ProjectExplorer {
     * Reads the users choice given from the keyboard
     * @int
     **/
-   public static int readChoice() {
-      int input;
-      // returns only if a correct value is given.
-      do {
+   public static int readChoice(int... validChoices) {
+      while (true) {
          System.out.print("Please make your choice: ");
-         try { // read the integer, parse it and break.
-            input = Integer.parseInt(in.readLine());
-            break;
-         }catch (Exception e) {
-            System.out.println("Your input is invalid!");
-            continue;
-         }//end try
-      }while (true);
-      return input;
-   }//end readChoice
+
+         try {
+            int input = Integer.parseInt(in.readLine().trim());
+            for (int choice : validChoices) {
+               if (input == choice) {
+                  return input;
+               }
+            }
+
+            System.out.println(
+               "Unrecognized choice! Please try again."
+            );
+
+         } catch (Exception e) {
+            System.out.println(
+               "Your input is invalid! Please try again."
+            );
+         }
+      }
+   }
+
+   // help functions to ensure input validatoins
+   public static int readInt(String prompt) throws IOException {
+      while (true) {
+         System.out.print(prompt);
+
+         try {
+            int input = Integer.parseInt(in.readLine().trim());
+            return input;
+         } catch (NumberFormatException e) {
+            System.out.println("Invalid input! Please enter an integer.");
+         }
+      }
+   }
+
+   public static int readIntMin(String prompt, int min) throws IOException {
+      while (true) {
+         int input = readInt(prompt);
+
+         if (input >= min) {
+            return input;
+         }
+
+         System.out.println("Invalid input! Value must be at least " + min + ".");
+      }
+   }
+
+   public static String readString(String prompt) throws IOException {
+      while (true) {
+         System.out.print(prompt);
+         String input = in.readLine().trim();
+
+         if (!input.isEmpty()) {
+            return input;
+         }
+
+        System.out.println("Invalid input! Please enter a non-empty value.");
+      }
+   }
+
+   public static String readEmail(String prompt) throws IOException {
+      while (true) {
+         String input = readString(prompt);
+
+         if (input.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            return input;
+         }
+
+         System.out.println("Invalid email! Please enter a valid email address.");
+      }
+   }
+
+   public static String readOption(String prompt, String... options) throws IOException {
+      while (true) {
+         String input = readString(prompt);
+
+         for (String option : options) {
+            if (input.equalsIgnoreCase(option)) {
+               return option;
+            }
+         }
+
+         System.out.println("Invalid input! Please enter one of the listed options.");
+      }
+   }
+
+   public static String readDate(String prompt) throws IOException {
+      while (true) {
+         String input = readString(prompt);
+
+         try {
+            if (input.matches("\\d{4}-\\d{2}-\\d{2}")) {
+               LocalDate.parse(input);
+               return input;
+            }
+         } catch (DateTimeParseException e) {
+            // Invalid calendar date
+         }
+
+         System.out.println("Invalid date! Please enter a valid date (YYYY-MM-DD).");
+      }
+   }
+
+   public static String readEndDate(String prompt, String startDate) throws IOException {
+      while (true) {
+         String endDate = readDate(prompt);
+
+         if (LocalDate.parse(endDate).isAfter(LocalDate.parse(startDate))) {
+            return endDate;
+         }
+
+         System.out.println("Invalid date! End date must be after start date.");
+      }
+   }
+
+   public static String readTimestamp(String prompt) throws IOException {
+      DateTimeFormatter formatter = DateTimeFormatter
+         .ofPattern("uuuu-MM-dd HH:mm:ss")
+         .withResolverStyle(ResolverStyle.STRICT);
+      while (true) {
+         String input = readString(prompt);
+         try {
+            LocalDateTime.parse(input, formatter);
+            return input;
+         } catch (DateTimeParseException e) {
+            System.out.println("Invalid timestamp! Please enter a valid timestamp (YYYY-MM-DD HH:MM:SS).");
+         }
+      }
+   }
+
+   public static String readEndTimestamp(String prompt, String startTime) throws IOException {
+      DateTimeFormatter formatter = DateTimeFormatter
+         .ofPattern("uuuu-MM-dd HH:mm:ss")
+         .withResolverStyle(ResolverStyle.STRICT);
+
+      while (true) {
+         String endTime = readTimestamp(prompt);
+
+         if (LocalDateTime.parse(endTime, formatter)
+            .isAfter(LocalDateTime.parse(startTime, formatter))) {
+            return endTime;
+         }
+         System.out.println("Invalid timestamp! End time must be after start time.");
+      }
+   }
 
    public static void QueryExample(ProjectExplorer esql){
       try {
@@ -249,59 +389,46 @@ public class ProjectExplorer {
          System.out.println("1. Insert Employee");
          System.out.println("2. Insert Project");
          System.out.println("3. Insert Meeting");
-         int choice = readChoice();
+         int choice = readChoice(1, 2, 3);
 
          if (choice == 1) {
-            System.out.print("\tEnter employeeID: ");
-            String empID = in.readLine().trim();
-            System.out.print("\tEnter name: ");
-            String name = in.readLine().trim().replace("'", "''");
-            System.out.print("\tEnter email: ");
-            String email = in.readLine().trim().replace("'", "''");
-            System.out.print("\tEnter job_title (Engineer/Technician/Analyst/Operator): ");
-            String title = in.readLine().trim().replace("'", "''");
-            System.out.print("\tEnter departmentID: ");
-            String deptID = in.readLine().trim();
-            System.out.print("\tEnter managerID: ");
-            String mgrID = in.readLine().trim();
+            int empID = readInt("\tEnter employeeID: ");
+            String name = readString("\tEnter name: ").replace("'", "''");
+            String email = readEmail("\tEnter email: ").replace("'", "''");
+            String title = readOption(
+               "\tEnter job_title (Engineer/Technician/Analyst/Operator): ",
+               "Engineer", "Technician", "Analyst", "Operator"
+            );
+            int deptID = readInt("\tEnter departmentID: ");
+            int mgrID = readInt("\tEnter managerID: ");
 
             String query = "INSERT INTO employee VALUES (" + empID + ", '" + name + "', '" + email + "', '" + title + "', " + deptID + ", " + mgrID + ");";
             esql.executeUpdate(query);
             System.out.println("Employee inserted!");
 
          } else if (choice == 2) {
-            System.out.print("\tEnter projectID: ");
-            String projID = in.readLine().trim();
-            System.out.print("\tEnter project name: ");
-            String name = in.readLine().trim().replace("'", "''");
-            System.out.print("\tEnter start_date (YYYY-MM-DD): ");
-            String startDate = in.readLine().trim().replace("'", "''");
-            System.out.print("\tEnter end_date (YYYY-MM-DD): ");
-            String endDate = in.readLine().trim().replace("'", "''");
-            System.out.print("\tEnter status (Planned/Active/Completed): ");
-            String status = in.readLine().trim().replace("'", "''");
-            System.out.print("\tEnter departmentID: ");
-            String deptID = in.readLine().trim();
-            System.out.print("\tEnter managerID: ");
-            String mgrID = in.readLine().trim();
+            int projID = readInt("\tEnter projectID: ");
+            String name = readString("\tEnter project name: ").replace("'", "''");
+            String startDate = readDate("\tEnter start_date (YYYY-MM-DD): ");
+            String endDate = readEndDate("\tEnter end_date (YYYY-MM-DD): ", startDate);
+            String status = readOption(
+               "\tEnter status (Planned/Active/Completed): ",
+               "Planned", "Active", "Completed"
+            );
+            int deptID = readInt("\tEnter departmentID: ");
+            int mgrID = readInt("\tEnter managerID: ");
 
             String query = "INSERT INTO project VALUES (" + projID + ", '" + name + "', '" + startDate + "', '" + endDate + "', '" + status + "', " + deptID + ", " + mgrID + ");";
             esql.executeUpdate(query);
             System.out.println("Project inserted!");
 
          } else if (choice == 3) {
-            System.out.print("\tEnter meetingID: ");
-            String meetingID = in.readLine().trim();
-            System.out.print("\tEnter start_time (HH:MM:SS): ");
-            String startTime = in.readLine().trim().replace("'", "''");
-            System.out.print("\tEnter end_time (HH:MM:SS): ");
-            String endTime = in.readLine().trim().replace("'", "''");
-            System.out.print("\tEnter topic: ");
-            String topic = in.readLine().trim().replace("'", "''");
-            System.out.print("\tEnter projectID: ");
-            String projID = in.readLine().trim();
-            System.out.print("\tEnter roomID: ");
-            String roomID = in.readLine().trim();
+            int meetingID = readInt("\tEnter meetingID: ");
+            String startTime = readTimestamp("\tEnter start_time (YYYY-MM-DD HH:MM:SS): ");
+            String endTime = readEndTimestamp("\tEnter end_time (YYYY-MM-DD HH:MM:SS): ", startTime);
+            String topic = readString("\tEnter topic: ").replace("'", "''");
+            int projID = readInt("\tEnter projectID: ");
+            int roomID = readInt("\tEnter roomID: ");
 
             String query = "INSERT INTO meeting VALUES (" + meetingID + ", '" + startTime + "', '" + endTime + "', '" + topic + "', " + projID + ", " + roomID + ");";
             esql.executeUpdate(query);
@@ -321,7 +448,7 @@ public class ProjectExplorer {
          System.out.println("  1. manager        2. department      3. employee");
          System.out.println("  4. project        5. machinery       6. inventory_item");
          System.out.println("  7. supplier       8. room            9. meeting");
-         int choice = readChoice();
+         int choice = readChoice(1, 2, 3, 4, 5, 6, 7, 8, 9);
 
          String table = "";
          String idCol = "";
@@ -349,8 +476,7 @@ public class ProjectExplorer {
             return;
          }
 
-         System.out.print("\tEnter " + idCol + " value: ");
-         String id = in.readLine().trim();
+         int id = readInt("\tEnter " + idCol + " value: ");
 
          String query = "SELECT * FROM " + table + " WHERE " + idCol + " = " + id + ";";
          int rowCount = esql.executeQuery(query);
@@ -366,7 +492,7 @@ public class ProjectExplorer {
          System.out.println("  1. manager        2. department      3. employee");
          System.out.println("  4. project        5. machinery       6. inventory_item");
          System.out.println("  7. supplier       8. room            9. meeting");
-         int choice = readChoice();
+         int choice = readChoice(1, 2, 3, 4, 5, 6, 7, 8, 9);
 
          String table = "";
          String idCol = "";
@@ -398,28 +524,65 @@ public class ProjectExplorer {
             attrs = "name, capacity";
          } else if (choice == 9) {
             table = "meeting"; idCol = "meetingID";
-            attrs = "start_time (HH:MM:SS), end_time (HH:MM:SS), topic, projectID, roomID";
+            attrs = "start_time (YYYY-MM-DD HH:MM:SS), end_time (YYYY-MM-DD HH:MM:SS), topic, projectID, roomID";
          } else {
             System.out.println("Unrecognized choice!");
             return;
          }
 
-         System.out.print("\tEnter " + idCol + " value: ");
-         String id = in.readLine().trim();
+         int id = readInt("\tEnter " + idCol + " value: ");
 
          String checkQuery = "SELECT * FROM " + table + " WHERE " + idCol + " = " + id + ";";
          if (esql.executeQuery(checkQuery) > 0) {
             System.out.println("\tColumns: " + attrs);
-            System.out.print("\tEnter column name to update: ");
-            String col = in.readLine().trim();
-            System.out.print("\tEnter new value: ");
-            String val = in.readLine().trim().replace("'", "''");
-
-            // Integer columns do not get single quotes; all text/date/time columns do
+            String[] validColumns = attrs.replaceAll("\\s*\\([^)]*\\)", "").split(",\\s*");
+            String col = readOption("\tEnter column name to update: ", validColumns);
             String colLower = col.toLowerCase();
-            boolean isInt = colLower.endsWith("id") || colLower.equals("price")
-                         || colLower.equals("quantity_in_stock") || colLower.equals("contact_info")
-                         || colLower.equals("capacity");
+
+            boolean isInt = colLower.endsWith("id")
+                           || colLower.equals("price")
+                           || colLower.equals("quantity_in_stock")
+                           || colLower.equals("capacity");
+            String val;
+            if (colLower.equals("price") || colLower.equals("quantity_in_stock")) {
+               val = String.valueOf(readIntMin("\tEnter new value: ", 0));
+            } else if (colLower.equals("capacity")) {
+               val = String.valueOf(readIntMin("\tEnter new value: ", 1));
+            } else if (isInt) {
+               val = String.valueOf(readInt("\tEnter new value: "));
+            } else if (colLower.equals("email")) {
+               val = readEmail("\tEnter new email: ").replace("'", "''");
+            } else if (colLower.equals("job_title")) {
+               val = readOption(
+                  "\tEnter job_title (Engineer/Technician/Analyst/Operator): ",
+                  "Engineer", "Technician", "Analyst", "Operator"
+               );
+            } else if (colLower.equals("manager_type")) {
+               val = readOption(
+                  "\tEnter manager_type (Department/Project): ",
+                  "Department", "Project"
+               );
+            } else if (table.equals("project") && colLower.equals("status")) {
+               val = readOption(
+                  "\tEnter status (Planned/Active/Completed): ",
+                  "Planned", "Active", "Completed"
+               );
+            } else if (table.equals("machinery") && colLower.equals("status")) {
+               val = readOption(
+                  "\tEnter status (Operational/Maintenance/Idle): ",
+                  "Operational", "Maintenance", "Idle"
+               );
+            } else if (colLower.equals("start_date") || colLower.equals("end_date") || colLower.equals("next_maintenance_date")) {
+               // for project and maintenance data
+               val = readDate("\tEnter new date (YYYY-MM-DD): ");
+            } else if (colLower.equals("start_time") || colLower.equals("end_time")) {
+               // for meeting timestamp (date and time)
+               val = readTimestamp("\tEnter new timestamp (YYYY-MM-DD HH:MM:SS): ");
+            }
+            
+            else {
+               val = readString("\tEnter new value: ").replace("'", "''");
+            }
 
             String formattedVal = isInt ? val : "'" + val + "'";
             String query = "UPDATE " + table + " SET " + col + " = " + formattedVal + " WHERE " + idCol + " = " + id + ";";
@@ -440,7 +603,7 @@ public class ProjectExplorer {
          System.out.println("  1. manager        2. department      3. employee");
          System.out.println("  4. project        5. machinery       6. inventory_item");
          System.out.println("  7. supplier       8. room            9. meeting");
-         int choice = readChoice();
+         int choice = readChoice(1, 2, 3, 4, 5, 6, 7, 8, 9);
 
          String table = "";
          String idCol = "";
@@ -468,8 +631,7 @@ public class ProjectExplorer {
             return;
          }
 
-         System.out.print("\tEnter " + idCol + " value: ");
-         String id = in.readLine().trim();
+         int id = readInt("\tEnter " + idCol + " value: ");
 
          String checkQuery = "SELECT * FROM " + table + " WHERE " + idCol + " = " + id + ";";
          if (esql.executeQuery(checkQuery) > 0) {
@@ -494,13 +656,12 @@ public class ProjectExplorer {
          System.out.println("5. List inventory items with stock below total active project demand");
          System.out.println("6. List suppliers for a selected inventory item");
          System.out.println("7. List meetings scheduled for a selected project");
-         int choice = readChoice();
+         int choice = readChoice(1, 2, 3, 4, 5, 6, 7);
 
          String query = "";
 
          if (choice == 1) {
-            System.out.print("\tEnter projectID (1-1000): ");
-            String projID = in.readLine().trim();
+            int projID = readInt("\tEnter projectID (1-1000): ");
             query = "SELECT P.projectID, P.name AS project_name, D.name AS department_name, " +
                     "E.name AS employee_name, M.name AS machine_name " +
                     "FROM project P " +
@@ -544,16 +705,14 @@ public class ProjectExplorer {
                     "HAVING I.quantity_in_stock < SUM(R.quantity_required);";
 
          } else if (choice == 6) {
-            System.out.print("\tEnter itemID (1-50000): ");
-            String itemID = in.readLine().trim();
+            int itemID = readInt("\tEnter itemID (1-50000): ");
             query = "SELECT S.supplierID, S.name, S.contact_info " +
                     "FROM supplier S " +
                     "INNER JOIN supplied_by SB ON S.supplierID = SB.supplierID " +
                     "WHERE SB.itemID = " + itemID + ";";
 
          } else if (choice == 7) {
-            System.out.print("\tEnter projectID (1-1000): ");
-            String projID = in.readLine().trim();
+            int projID = readInt("\tEnter projectID (1-1000): ");
             query = "SELECT M.meetingID, M.topic, M.start_time, M.end_time, R.name AS room_name " +
                     "FROM meeting M " +
                     "INNER JOIN room R ON M.roomID = R.roomID " +
